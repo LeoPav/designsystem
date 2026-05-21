@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Carousel — Dark Graphite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #1d2025;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ── Stage ── */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* ── Viewer window (clip) ── */
+  .viewer {
+    width: min(520px, 90vw);
+    aspect-ratio: 1;
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 4px 16px rgba(0,0,0,0.5);
+  }
+
+  /* ── Slide track ── */
+  .track {
+    display: flex;
+    width: 400%; /* 4 slides */
+    height: 100%;
+    transition: transform 0.45s cubic-bezier(0.77,0,0.18,1);
+  }
+  .slide {
+    width: 25%;
+    height: 100%;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Grain layers ── */
+  .grain-base {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.75' numOctaves='4' seed='13'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay; opacity: 0.75;
+  }
+  .grain-fine {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='1.2' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    mix-blend-mode: screen; opacity: 0.25;
+  }
+
+  /* ── Glass panel ── */
+  .glass {
+    position: relative;
+    background: linear-gradient(135deg, rgba(255,255,255,0.13), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.09));
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid rgba(255,255,255,0.17);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 20px 50px rgba(0,0,0,0.4);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .glass::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  }
+  .glass::after {
+    content: '';
+    position: absolute; inset: 0; border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='1.2' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay; opacity: 0.4; pointer-events: none;
+  }
+
+  /* ── Navigation ── */
+  .nav {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .nav-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(238,240,243,0.1);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #eef0f3; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; transition: background 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .nav-btn:hover { background: rgba(238,240,243,0.18); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .dots {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(238,240,243,0.3);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .dot.active {
+    background: #ff5b2d;
+    width: 22px; border-radius: 3px;
+  }
+
+  /* ── Slide counter ── */
+  .counter {
+    position: absolute; top: 14px; right: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 1.4px;
+    color: rgba(238,240,243,0.45);
+    z-index: 10;
+  }
+
+  /* ── Slide 1: Cover ── */
+  .s1-photo {
+    position: absolute; inset: 0;
+    background: url('uploads/IMG_7402.jpg') center 15% / cover no-repeat;
+  }
+  .s1-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      175deg,
+      rgba(29,32,37,0.12) 0%,
+      rgba(29,32,37,0.3) 40%,
+      rgba(29,32,37,0.82) 72%,
+      #1d2025 100%
+    );
+  }
+  .s1-aurora {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 55% 40% at 90% 5%, rgba(77,104,255,0.28), transparent 55%),
+      radial-gradient(ellipse 40% 30% at 5% 95%, rgba(255,91,45,0.22), transparent 55%);
+  }
+
+  /* ── Slide 2–4 bg ── */
+  .slide-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #2d313a, #1a1d22 65%);
+  }
+  .slide-aurora-a {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 15% 20%, rgba(77,104,255,0.38), transparent 60%);
+  }
+  .slide-aurora-b {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 55% 45% at 85% 85%, rgba(255,91,45,0.3), transparent 60%);
+  }
+
+  /* layout helpers */
+  .abs { position: absolute; }
+  .z5 { z-index: 5; }
+  .flare { color: #ff5b2d; }
+  .cobalt { color: #4d68ff; }
+  .dim { color: rgba(238,240,243,0.55); }
+  .text { color: #eef0f3; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- Viewer -->
+  <div class="viewer">
+    <div class="track" id="track">
+
+      <!-- ─── SLIDE 1: Cover ─── -->
+      <div class="slide" data-screen-label="01 Cover">
+        <div class="s1-photo"></div>
+        <div class="s1-aurora"></div>
+        <div class="s1-overlay"></div>
+        <div class="grain-base"></div>
+        <div class="grain-fine"></div>
+
+        <div class="counter">01 / 04</div>
+
+        <!-- top label -->
+        <div class="abs z5 mono" style="top:16px;left:18px;font-size:10px;letter-spacing:1.6px;color:rgba(238,240,243,0.5);">
+          STUDIO / FIELD NOTES
+        </div>
+
+        <!-- bottom text block -->
+        <div class="abs z5" style="bottom:20px;left:18px;right:18px;">
+          <div class="glass" style="padding:22px 22px 20px;">
+            <div class="mono flare" style="font-size:10px;letter-spacing:1.6px;margin-bottom:10px;">ON CREATIVITY + AI —</div>
+            <div class="text" style="font-size:42px;font-weight:800;line-height:0.88;letter-spacing:-1.8px;">
+              The model<br/>
+              can play<br/>
+              anything.<br/>
+              <span style="background:linear-gradient(100deg,#ff5b2d,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;">The song<br/>is yours.</span>
+            </div>
+            <div class="dim" style="margin-top:14px;font-size:13px;line-height:1.5;font-weight:300;">
+              4 things I tell every student before we open the AI tool.
+            </div>
+          </div>
+
+          <!-- byline -->
+          <div style="display:flex;align-items:center;gap:12px;margin-top:12px;padding:0 4px;">
+            <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.2);flex-shrink:0;">
+              <img src="uploads/IMG_7402.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center 10%;" alt="Alex"/>
+            </div>
+            <div>
+              <div class="text" style="font-weight:700;font-size:13px;line-height:1;">Alex Rowe</div>
+              <div class="mono dim" style="font-size:9px;letter-spacing:1px;margin-top:3px;">AI INSTRUCTOR</div>
+            </div>
+            <div class="mono" style="margin-left:auto;font-size:10px;letter-spacing:1px;color:rgba(238,240,243,0.3);">SWIPE →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SLIDE 2: Insight 1 ─── -->
+      <div class="slide" data-screen-label="02 Insight 1">
+        <div class="slide-bg"></div>
+        <div class="slide-aurora-a"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 90% 10%, rgba(255,91,45,0.28), transparent 55%);"></div>
+        <div class="grain-base"></div>
+        <div class="grain-fine"></div>
+
+        <div class="counter">02 / 04</div>
+
+        <div class="abs z5" style="top:20px;left:18px;">
+          <div class="mono flare" style="font-size:10px;letter-spacing:1.6px;">01 —</div>
+        </div>
+
+        <!-- large number BG -->
+        <div class="abs" style="top:-20px;right:-10px;font-size:280px;font-weight:800;color:rgba(255,255,255,0.03);line-height:1;letter-spacing:-10px;pointer-events:none;z-index:1;user-select:none;">1</div>
+
+        <div class="abs z5" style="top:50%;left:18px;right:18px;transform:translateY(-52%);">
+          <div class="glass" style="padding:26px;">
+            <div class="text" style="font-size:13px;font-weight:600;line-height:1.3;margin-bottom:18px;letter-spacing:-0.2px;">
+              The prompt is the instrument.
+            </div>
+            <div class="text" style="font-size:44px;font-weight:800;line-height:0.9;letter-spacing:-2px;">
+              You still<br/>have to<br/>
+              <span style="background:linear-gradient(90deg,#4d68ff,#4de0b0);-webkit-background-clip:text;background-clip:text;color:transparent;">know how<br/>to play.</span>
+            </div>
+          </div>
+
+          <div class="glass" style="padding:16px 20px;margin-top:12px;">
+            <div class="dim" style="font-size:13.5px;line-height:1.6;font-weight:300;">
+              AI fluency isn't about knowing the tool. It's about knowing what you want to say — and being specific enough to say it well.
+            </div>
+          </div>
+        </div>
+
+        <div class="abs z5 mono dim" style="bottom:16px;right:18px;font-size:9px;letter-spacing:1px;">SWIPE →</div>
+      </div>
+
+      <!-- ─── SLIDE 3: Insight 2 ─── -->
+      <div class="slide" data-screen-label="03 Insight 2">
+        <div class="slide-bg"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 15%, rgba(255,91,45,0.35), transparent 60%);"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 10% 85%, rgba(77,104,255,0.32), transparent 60%);"></div>
+        <div class="grain-base"></div>
+        <div class="grain-fine"></div>
+
+        <div class="counter">03 / 04</div>
+
+        <div class="abs z5" style="top:20px;left:18px;">
+          <div class="mono flare" style="font-size:10px;letter-spacing:1.6px;">02 —</div>
+        </div>
+
+        <div class="abs" style="top:-20px;right:-10px;font-size:280px;font-weight:800;color:rgba(255,255,255,0.03);line-height:1;pointer-events:none;z-index:1;user-select:none;">2</div>
+
+        <div class="abs z5" style="top:46px;left:18px;right:18px;bottom:20px;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+          <!-- big quote -->
+          <div class="glass" style="padding:26px;">
+            <div class="flare mono" style="font-size:10px;letter-spacing:1.6px;margin-bottom:14px;">ON EDITING —</div>
+            <div class="text" style="font-size:50px;font-weight:800;line-height:0.88;letter-spacing:-2.2px;">
+              36 drafts.<br/>
+              <span style="background:linear-gradient(100deg,#ff5b2d,#ff9a5a);-webkit-background-clip:text;background-clip:text;color:transparent;">One</span> post.
+            </div>
+            <div class="dim" style="margin-top:12px;font-size:20px;font-weight:500;line-height:1.15;font-style:italic;">
+              The others were still worth writing.
+            </div>
+          </div>
+
+          <div class="glass" style="padding:16px 20px;">
+            <div class="dim" style="font-size:13px;line-height:1.6;font-weight:300;">
+              The AI generates. <span class="text" style="font-weight:600;">You edit.</span> That judgment — what stays, what goes, what gets reframed — is the human part. It's also the most important part.
+            </div>
+          </div>
+        </div>
+
+        <div class="abs z5 mono dim" style="bottom:16px;right:18px;font-size:9px;letter-spacing:1px;">SWIPE →</div>
+      </div>
+
+      <!-- ─── SLIDE 4: CTA ─── -->
+      <div class="slide" data-screen-label="04 CTA">
+        <div class="slide-bg"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 30%, rgba(77,104,255,0.35), transparent 65%);"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 40% 35% at 85% 85%, rgba(255,91,45,0.28), transparent 55%);"></div>
+        <div class="grain-base"></div>
+        <div class="grain-fine"></div>
+
+        <div class="counter">04 / 04</div>
+
+        <!-- portrait inset top -->
+        <div class="abs z5" style="top:28px;left:50%;transform:translateX(-50%);">
+          <div style="width:88px;height:88px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,0.18);box-shadow:0 12px 36px rgba(0,0,0,0.5);">
+            <img src="uploads/IMG_7402.jpg" style="width:100%;height:120%;object-fit:cover;object-position:center 5%;" alt="Alex"/>
+          </div>
+        </div>
+
+        <div class="abs z5" style="top:130px;left:18px;right:18px;bottom:20px;display:flex;flex-direction:column;gap:12px;">
+          <div class="glass" style="padding:24px;text-align:center;">
+            <div class="text" style="font-size:40px;font-weight:800;line-height:0.9;letter-spacing:-1.8px;">
+              Teaching AI<br/>
+              like it's an<br/>
+              <span style="background:linear-gradient(90deg,#4d68ff,#4de0b0);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;">instrument.</span>
+            </div>
+            <div class="dim" style="margin-top:14px;font-size:13.5px;line-height:1.55;font-weight:300;">
+              Weekly field notes on creativity, AI, and the humans in between.
+            </div>
+          </div>
+
+          <div class="glass" style="padding:14px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div class="text" style="font-weight:700;font-size:15px;">Alex Rowe</div>
+                <div class="mono dim" style="font-size:9px;letter-spacing:1.2px;margin-top:2px;">AI INSTRUCTOR · STUDIO</div>
+              </div>
+              <div class="mono flare" style="font-size:10px;letter-spacing:1.3px;border:1px solid rgba(255,91,45,0.45);padding:6px 12px;border-radius:999px;">
+                FOLLOW
+              </div>
+            </div>
+          </div>
+
+          <div class="glass" style="padding:14px 18px;">
+            <div class="dim mono" style="font-size:10px;letter-spacing:1.2px;text-align:center;">
+              IF THIS RESONATED → REPOST · IT HELPS MORE THAN YOU THINK
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /track -->
+  </div><!-- /viewer -->
+
+  <!-- Nav -->
+  <div class="nav">
+    <button class="nav-btn" id="prev" onclick="go(-1)" disabled>←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next" onclick="go(1)">→</button>
+  </div>
+
+</div><!-- /stage -->
+
+<script>
+  const TOTAL = 4;
+  let cur = 0;
+  const track = document.getElementById('track');
+  const dotsEl = document.getElementById('dots');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+
+  // init dots
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function go(dir) { goTo(cur + dir); }
+
+  function goTo(n) {
+    cur = Math.max(0, Math.min(TOTAL - 1, n));
+    track.style.transform = `translateX(-${cur * 25}%)`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === TOTAL - 1;
+    try { localStorage.setItem('carousel_v1_slide', cur); } catch(e) {}
+  }
+
+  // restore
+  try {
+    const saved = parseInt(localStorage.getItem('carousel_v1_slide') || '0', 10);
+    if (saved > 0) goTo(saved);
+  } catch(e) {}
+
+  // fix counters dynamically
+  document.querySelectorAll('.counter').forEach((el, i) => {
+    el.textContent = `${String(i+1).padStart(2,'0')} / ${String(TOTAL).padStart(2,'0')}`;
+  });
+
+  // keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+  });
+
+  // touch swipe
+  let tx = null;
+  const viewer = document.querySelector('.viewer');
+  viewer.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  viewer.addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    tx = null;
+  });
+</script>
+</body>
+</html>

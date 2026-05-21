@@ -1,0 +1,133 @@
+/* ═══════════════════════════════════════════════════════════
+   LEO PAVLOVSKYI · STUDIO — Design Tokens v2.0
+   
+   Philosophy: Sharp, credible, pragmatic. Sits at the intersection
+   of R&D, product, and market. Not a hype merchant — a translator.
+   
+   Visual: Typography as the hero. Bold contrast, no photos needed.
+   Orange = tension / signal. Cobalt = system / enterprise.
+   Linen texture = tactile, not digital-sterile.
+   ═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400;1,700&family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ── Dark theme (default) ── */
+:root {
+  --bg:         #1a1c1f;
+  --bg-deep:    #111315;
+  --bg-raised:  #23262c;
+  --surface:    #23262c;
+  --border:     rgba(255,255,255,0.09);
+  --border-mid: rgba(255,255,255,0.16);
+
+  --text:       #f0f2f5;
+  --text-soft:  rgba(240,242,245,0.65);
+  --text-dim:   rgba(240,242,245,0.52);
+
+  --orange:     #ff5b2d;
+  --orange-dark: #c94000; /* AA-compliant orange for light theme */
+  --orange-lt:  #ff9a5a;
+  --cobalt:     #4d68ff;
+  --steel:      #8a96a8;
+
+  --tex-blend:  overlay;
+  --tex-grain-opacity: 0.8;
+  --tex-linen-opacity: 1;
+
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-md: 0 12px 36px rgba(0,0,0,0.5);
+  --shadow-lg: 0 32px 80px rgba(0,0,0,0.65);
+
+  --font-head:  'Poppins', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-mono:  'JetBrains Mono', monospace;
+
+  --r-sm:   8px;
+  --r-md:   14px;
+  --r-lg:   22px;
+  --r-pill: 999px;
+}
+
+/* ── Light theme ── */
+.light {
+  --bg:         #f2f3f5;
+  --orange:     #c94000; /* darkened for WCAG AA on light bg */
+  --bg-deep:    #e6e8eb;
+  --bg-raised:  #ffffff;
+  --surface:    #ffffff;
+  --border:     rgba(17,19,22,0.09);
+  --border-mid: rgba(17,19,22,0.16);
+
+  --text:       #111315;
+  --text-soft:  rgba(17,19,22,0.62);
+  --text-dim:   rgba(17,19,22,0.54);
+
+  --tex-blend:  multiply;
+  --tex-grain-opacity: 0.5;
+  --tex-linen-opacity: 0.7;
+
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-md: 0 12px 36px rgba(0,0,0,0.12);
+  --shadow-lg: 0 32px 80px rgba(0,0,0,0.18);
+}
+
+/* ── Resets ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Texture overlays ── */
+.tex-linen {
+  background-image:
+    repeating-linear-gradient(0deg,   rgba(128,128,128,0.07) 0px, rgba(128,128,128,0.07) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(90deg,  rgba(128,128,128,0.05) 0px, rgba(128,128,128,0.05) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(45deg,  rgba(128,128,128,0.03) 0px, rgba(128,128,128,0.03) 1px, transparent 1px, transparent 10px);
+}
+.tex-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.65' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: var(--tex-blend);
+  opacity: var(--tex-grain-opacity);
+}
+
+/* ── Glass ── */
+.glass {
+  background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.10));
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid var(--border-mid);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), var(--shadow-md);
+  border-radius: var(--r-lg);
+}
+.light .glass {
+  background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(255,255,255,0.4) 45%, rgba(255,255,255,0.6));
+  border: 1px solid rgba(255,255,255,0.85);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-sm);
+}
+
+/* ── Orange highlight block ── */
+.hl {
+  background: var(--orange);
+  color: #fff !important;
+  padding: 0 7px 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  display: inline;
+}
+
+/* ── Cobalt highlight ── */
+.hl-cobalt {
+  background: var(--cobalt);
+  color: #fff !important;
+  padding: 0 7px 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  display: inline;
+}
+
+/* ── Theme toggle button ── */
+.theme-toggle {
+  position: fixed; top: 16px; right: 16px; z-index: 999;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-soft); font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 1.4px; padding: 8px 14px; border-radius: var(--r-pill);
+  cursor: pointer; transition: all 0.2s;
+}
+.theme-toggle:hover { border-color: var(--orange); color: var(--orange); }

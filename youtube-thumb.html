@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>YouTube Thumbnails — Leo Pavlovskyi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="stylesheet" href="../tokens.css"/>
+<style>
+html, body { background: var(--bg-deep); min-height: 100%; padding: 40px 32px 80px; transition: background 0.3s; }
+body { font-family: var(--font-head); color: var(--text); }
+
+.page-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 32px; }
+.grid { display: flex; flex-direction: column; gap: 56px; }
+.thumb-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 10px; }
+
+/* 1280×720 shown at 50% = 640×360 */
+.thumb { width: 640px; height: 360px; position: relative; overflow: hidden; border-radius: 12px; box-shadow: var(--shadow-lg); cursor: pointer; }
+.thumb-inner { width: 1280px; height: 720px; transform: scale(0.5); transform-origin: top left; position: absolute; font-family: var(--font-head); }
+
+/* shared texture layers */
+.t-tex { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.t-tex.grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.65' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.t-tex.linen { background-image: repeating-linear-gradient(0deg,rgba(128,128,128,0.07) 0px,rgba(128,128,128,0.07) 1px,transparent 1px,transparent 5px),repeating-linear-gradient(90deg,rgba(128,128,128,0.05) 0px,rgba(128,128,128,0.05) 1px,transparent 1px,transparent 5px); }
+
+/* ── VARIANT A: The Number — stat + headline ── */
+.va { background: var(--bg); }
+.va-left {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 480px;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px 56px; z-index: 5;
+  background: inherit; /* ensure bg color flows through */
+}
+.va-stat { font-weight: 900; font-size: 220px; line-height: 0.78; letter-spacing: -12px; color: var(--orange); }
+.va-stat-unit { font-family: var(--font-mono); font-size: 28px; letter-spacing: 3px; color: var(--text-dim); margin-top: 12px; text-transform: uppercase; }
+.va-right {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 820px;
+  background: var(--orange); display: flex; flex-direction: column;
+  justify-content: center; padding: 60px 70px; z-index: 4;
+}
+.va-right::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; background: rgba(0,0,0,0.15); }
+.va-headline { font-weight: 900; font-size: 104px; line-height: 0.87; letter-spacing: -4px; color: #fff; }
+.va-sub { font-size: 28px; font-weight: 300; color: rgba(255,255,255,0.8); margin-top: 24px; line-height: 1.3; }
+.va-byline { position: absolute; bottom: 36px; left: 510px; font-family: var(--font-mono); font-size: 18px; letter-spacing: 1.5px; color: rgba(255,255,255,0.6); z-index: 10; }
+
+/* ── VARIANT B: Pattern interrupt — bold statement ── */
+.vb { background: var(--bg); }
+.vb-aurora { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 65% 70% at 85% 50%, rgba(77,104,255,0.28), transparent 55%),
+              radial-gradient(ellipse 50% 40% at 10% 80%, rgba(255,91,45,0.2), transparent 50%);
+}
+.vb-content { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 60px 90px; z-index: 5; }
+.vb-kicker { font-family: var(--font-mono); font-size: 22px; letter-spacing: 3px; color: var(--orange); margin-bottom: 28px; }
+.vb-line1 { font-weight: 300; font-size: 80px; line-height: 1.05; letter-spacing: -2px; color: var(--text-soft); }
+.vb-line2 { font-weight: 900; font-size: 110px; line-height: 0.85; letter-spacing: -4px; color: var(--text); }
+.vb-line2 .hl { background: var(--orange); color: #fff; padding: 4px 14px 6px; }
+.vb-line3 { font-weight: 300; font-size: 80px; line-height: 1.05; letter-spacing: -2px; color: var(--text-soft); }
+.vb-bottom { position: absolute; bottom: 40px; left: 90px; right: 90px; display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+.vb-name { font-family: var(--font-mono); font-size: 18px; letter-spacing: 1.5px; color: var(--text-dim); }
+.vb-stats { display: flex; gap: 32px; }
+.vb-stat { text-align: right; }
+.vb-stat-n { font-weight: 800; font-size: 28px; letter-spacing: -1px; color: var(--cobalt); line-height: 1; }
+.vb-stat-l { font-family: var(--font-mono); font-size: 14px; letter-spacing: 1px; color: var(--text-dim); }
+
+/* ── VARIANT C: Two columns — question vs answer ── */
+.vc { background: var(--bg); }
+.vc-left { position: absolute; left: 0; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; padding: 60px 60px; z-index: 5; border-right: 2px solid var(--border); }
+.vc-tag { font-family: var(--font-mono); font-size: 20px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 20px; }
+.vc-q { font-family: var(--font-serif); font-style: italic; font-size: 60px; line-height: 1.05; color: var(--text-soft); }
+.vc-right { position: absolute; right: 0; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; padding: 60px 60px; z-index: 5; }
+.vc-tag2 { font-family: var(--font-mono); font-size: 20px; letter-spacing: 2px; color: var(--orange); margin-bottom: 20px; }
+.vc-a { font-weight: 900; font-size: 72px; line-height: 0.9; letter-spacing: -2.5px; color: var(--text); }
+.vc-a .hl { background: var(--orange); color: #fff; padding: 2px 10px 4px; }
+.vc-byline { position: absolute; bottom: 36px; right: 60px; font-family: var(--font-mono); font-size: 16px; letter-spacing: 1.5px; color: var(--text-dim); z-index: 10; }
+
+/* Light theme texture blend fix */
+.light .t-tex.grain { mix-blend-mode: multiply; opacity: 0.45; }
+.light .va-left { background: #f2f3f5; }
+</style>
+</head>
+<body id="root">
+<button class="theme-toggle" onclick="toggleTheme()">◐ TOGGLE THEME</button>
+
+<div class="page-label">YOUTUBE THUMBNAILS · 1280 × 720 · SHOWN AT 50%</div>
+
+<div class="grid">
+
+  <!-- A: The Number -->
+  <div>
+    <div class="thumb-label">VARIANT A · THE NUMBER — credibility through specificity</div>
+    <div class="thumb">
+      <div class="thumb-inner va" id="va">
+        <div class="t-tex linen"></div>
+        <div class="t-tex grain" style="mix-blend-mode:overlay;opacity:0.7;"></div>
+        <div class="va-left">
+          <div class="va-stat">20K</div>
+          <div class="va-stat-unit">STUDENTS TAUGHT</div>
+        </div>
+        <div class="va-right">
+          <div class="va-headline">
+            Most courses<br/>show WHAT.<br/>I show HOW.
+          </div>
+          <div class="va-sub">12 years. Marketing → Product → AI.</div>
+        </div>
+        <div class="va-byline">LEO PAVLOVSKYI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B: Pattern interrupt -->
+  <div>
+    <div class="thumb-label">VARIANT B · PATTERN INTERRUPT — stops the scroll</div>
+    <div class="thumb">
+      <div class="thumb-inner vb" id="vb">
+        <div class="vb-aurora"></div>
+        <div class="t-tex linen"></div>
+        <div class="t-tex grain" style="mix-blend-mode:overlay;opacity:0.65;"></div>
+        <div class="vb-content">
+          <div class="vb-kicker">THE HONEST TAKE —</div>
+          <div class="vb-line1">AI won't replace you.</div>
+          <div class="vb-line2"><span class="hl">Bad AI strategy</span></div>
+          <div class="vb-line3">will.</div>
+        </div>
+        <div class="vb-bottom">
+          <div class="vb-name">LEO PAVLOVSKYI · R&D PM · AI INSTRUCTOR</div>
+          <div class="vb-stats">
+            <div class="vb-stat">
+              <div class="vb-stat-n">20K+</div>
+              <div class="vb-stat-l">STUDENTS</div>
+            </div>
+            <div class="vb-stat">
+              <div class="vb-stat-n">80K</div>
+              <div class="vb-stat-l">NEWSLETTER</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C: Q&A split -->
+  <div>
+    <div class="thumb-label">VARIANT C · TENSION — question vs. reframe</div>
+    <div class="thumb">
+      <div class="thumb-inner vc" id="vc">
+        <div class="t-tex linen"></div>
+        <div class="t-tex grain" style="mix-blend-mode:overlay;opacity:0.7;"></div>
+        <div class="vc-left">
+          <div class="vc-tag">THE COMMON VIEW —</div>
+          <div class="vc-q">"We need to adopt AI across the whole org."</div>
+        </div>
+        <div class="vc-right">
+          <div class="vc-tag2">THE ACTUAL PROBLEM —</div>
+          <div class="vc-a">You need<br/>a <span class="hl">product</span><br/>decision.</div>
+        </div>
+        <div class="vc-byline">LEO PAVLOVSKYI</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleTheme() {
+  document.getElementById('root').classList.toggle('light');
+  const isLight = document.getElementById('root').classList.contains('light');
+  document.querySelectorAll('.va,.vb,.vc').forEach(el => {
+    el.style.background = isLight ? '#f2f3f5' : '';
+  });
+  document.querySelectorAll('.va-left').forEach(el => {
+    el.style.background = isLight ? '#f2f3f5' : 'var(--bg)';
+  });
+}
+</script>
+</body>
+</html>

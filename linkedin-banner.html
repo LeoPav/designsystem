@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>LinkedIn Banners — Leo Pavlovskyi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="stylesheet" href="../tokens.css"/>
+<style>
+html, body { background: var(--bg-deep); min-height: 100%; padding: 40px 32px 80px; transition: background 0.3s; }
+body { font-family: var(--font-head); color: var(--text); }
+.page-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 32px; }
+.section-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.8px; color: var(--text-dim); margin-bottom: 10px; margin-top: 48px; }
+.section-title:first-of-type { margin-top: 0; }
+
+/* ── Textures ── */
+.t-linen { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background-image: repeating-linear-gradient(0deg,rgba(128,128,128,0.07) 0px,rgba(128,128,128,0.07) 1px,transparent 1px,transparent 5px),repeating-linear-gradient(90deg,rgba(128,128,128,0.05) 0px,rgba(128,128,128,0.05) 1px,transparent 1px,transparent 5px);
+}
+.t-grain { position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.65' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay; opacity: 0.7;
+}
+.light .t-grain { mix-blend-mode: multiply; opacity: 0.4; }
+
+/* Profile banner: 1584×396 → shown at 792×198 */
+.banner-wrap { width: 792px; height: 198px; position: relative; overflow: hidden; border-radius: 10px; box-shadow: var(--shadow-lg); }
+.banner-inner { width: 1584px; height: 396px; transform: scale(0.5); transform-origin: top left; position: absolute; font-family: var(--font-head); }
+
+/* Post image: 1200×628 → shown at 600×314 */
+.post-wrap { width: 600px; height: 314px; position: relative; overflow: hidden; border-radius: 10px; box-shadow: var(--shadow-lg); }
+.post-inner { width: 1200px; height: 628px; transform: scale(0.5); transform-origin: top left; position: absolute; font-family: var(--font-head); }
+
+/* ── Profile Banner A: Identity grid ── */
+.ba-bg { position: absolute; inset: 0; background: var(--bg); }
+.ba-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--orange); }
+.ba-content { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 80px 0 80px; gap: 60px; z-index: 5; }
+.ba-name-block { flex-shrink: 0; }
+.ba-name { font-weight: 900; font-size: 100px; line-height: 0.85; letter-spacing: -4px; color: var(--text); }
+.ba-role { font-family: var(--font-mono); font-size: 20px; letter-spacing: 2.5px; color: var(--orange); margin-top: 16px; }
+.ba-divider { width: 2px; background: var(--border); align-self: stretch; margin: 20px 0; }
+.ba-right { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.ba-tagline { font-family: var(--font-serif); font-style: italic; font-size: 38px; line-height: 1.1; color: var(--text-soft); }
+.ba-tags { display: flex; gap: 16px; flex-wrap: wrap; }
+.ba-tag { font-family: var(--font-mono); font-size: 16px; letter-spacing: 1px; padding: 8px 18px; border-radius: 100px; border: 1px solid var(--border-mid); color: var(--text-dim); }
+
+/* ── Profile Banner B: Bold statement ── */
+.bb-bg { position: absolute; inset: 0; background: var(--bg); }
+.bb-aurora { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 90% at 95% 50%, rgba(77,104,255,0.28), transparent 55%),
+              radial-gradient(ellipse 40% 60% at 5% 50%, rgba(255,91,45,0.18), transparent 50%);
+}
+.bb-content { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 100px; z-index: 5; }
+.bb-headline { font-weight: 900; font-size: 88px; line-height: 0.88; letter-spacing: -3px; color: var(--text); }
+.bb-headline .hl { background: var(--orange); color: #fff; padding: 2px 12px 5px; }
+.bb-right { margin-left: auto; text-align: right; }
+.bb-name { font-weight: 800; font-size: 32px; letter-spacing: -0.5px; color: var(--text); }
+.bb-title { font-family: var(--font-mono); font-size: 18px; letter-spacing: 1.5px; color: var(--text-dim); margin-top: 8px; }
+
+/* ── Post Image A: Manifesto split ── */
+.pa-bg { position: absolute; inset: 0; background: var(--bg); }
+.pa-left { position: absolute; left: 0; top: 0; bottom: 0; width: 100px; background: var(--orange); z-index: 3; }
+.pa-left-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.pa-left-text span { font-family: var(--font-mono); font-size: 18px; letter-spacing: 4px; color: rgba(255,255,255,0.7); writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); }
+.pa-content { position: absolute; left: 120px; right: 60px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; z-index: 5; }
+.pa-kicker { font-family: var(--font-mono); font-size: 18px; letter-spacing: 2px; color: var(--orange); margin-bottom: 20px; }
+.pa-headline { font-weight: 900; font-size: 94px; line-height: 0.87; letter-spacing: -3.5px; color: var(--text); margin-bottom: 20px; }
+.pa-sub { font-size: 24px; font-weight: 300; color: var(--text-soft); line-height: 1.45; }
+.pa-byline { position: absolute; bottom: 30px; right: 60px; font-family: var(--font-mono); font-size: 16px; letter-spacing: 1.5px; color: var(--text-dim); z-index: 10; }
+
+/* ── Post Image B: Stat credibility ── */
+.pb-bg { position: absolute; inset: 0; background: var(--bg); }
+.pb-aurora { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 55% 60% at 90% 20%, rgba(77,104,255,0.3), transparent 55%),
+              radial-gradient(ellipse 45% 50% at 10% 90%, rgba(255,91,45,0.22), transparent 50%);
+}
+.pb-content { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; z-index: 5; }
+.pb-left { display: flex; flex-direction: column; justify-content: center; padding: 50px 60px; border-right: 1px solid var(--border); }
+.pb-stat1 { font-weight: 900; font-size: 150px; line-height: 0.8; letter-spacing: -8px; color: var(--orange); }
+.pb-label1 { font-family: var(--font-mono); font-size: 20px; letter-spacing: 2px; color: var(--text-dim); margin-top: 10px; }
+.pb-right { display: flex; flex-direction: column; justify-content: center; padding: 50px 60px; }
+.pb-stat2 { font-weight: 900; font-size: 150px; line-height: 0.8; letter-spacing: -8px; color: var(--cobalt); }
+.pb-label2 { font-family: var(--font-mono); font-size: 20px; letter-spacing: 2px; color: var(--text-dim); margin-top: 10px; }
+.pb-footer { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 60px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+.pb-name { font-weight: 700; font-size: 22px; color: var(--text); }
+.pb-tag { font-family: var(--font-mono); font-size: 16px; letter-spacing: 1.2px; color: var(--text-dim); }
+</style>
+</head>
+<body id="root">
+<button class="theme-toggle" onclick="document.getElementById('root').classList.toggle('light')">◐ TOGGLE THEME</button>
+
+<div class="page-label">LINKEDIN TEMPLATES · PROFILE BANNER 1584 × 396 · POST IMAGE 1200 × 628 · SHOWN AT 50%</div>
+
+<!-- Banner A -->
+<div class="section-title">PROFILE BANNER A · IDENTITY GRID</div>
+<div class="banner-wrap">
+  <div class="banner-inner">
+    <div class="ba-bg"></div>
+    <div class="ba-stripe"></div>
+    <div class="t-linen"></div>
+    <div class="t-grain"></div>
+    <div class="ba-content">
+      <div class="ba-name-block">
+        <div class="ba-name">Leo<br/>Pavlovskyi</div>
+        <div class="ba-role">R&D PM · GEN AI INSTRUCTOR</div>
+      </div>
+      <div class="ba-divider"></div>
+      <div class="ba-right">
+        <div class="ba-tagline">"I bridge the gap between<br/>deep tech and real business."</div>
+        <div class="ba-tags">
+          <span class="ba-tag">Marketing</span>
+          <span class="ba-tag">Product</span>
+          <span class="ba-tag">AI</span>
+          <span class="ba-tag">20K+ Students</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Banner B -->
+<div class="section-title">PROFILE BANNER B · BOLD STATEMENT</div>
+<div class="banner-wrap">
+  <div class="banner-inner">
+    <div class="bb-bg"></div>
+    <div class="bb-aurora"></div>
+    <div class="t-linen"></div>
+    <div class="t-grain"></div>
+    <div class="bb-content">
+      <div class="bb-headline">
+        Marketing.<br/>
+        Product.<br/>
+        <span class="hl">AI.</span>
+      </div>
+      <div class="bb-right">
+        <div class="bb-name">Leo Pavlovskyi</div>
+        <div class="bb-title">R&D PM · GEN AI INSTRUCTOR<br/>SOFTSERVE · UDEMY · SKILLSHARE</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Post A -->
+<div class="section-title">POST IMAGE A · MANIFESTO SPLIT</div>
+<div class="post-wrap">
+  <div class="post-inner">
+    <div class="pa-bg"></div>
+    <div class="t-linen"></div>
+    <div class="t-grain"></div>
+    <div class="pa-left">
+      <div class="pa-left-text"><span>LEO PAVLOVSKYI</span></div>
+    </div>
+    <div class="pa-content">
+      <div class="pa-kicker">THE HONEST TAKE —</div>
+      <div class="pa-headline">
+        AI isn't<br/>
+        magic.<br/>
+        It's a <span style="color:var(--orange);">product</span><br/>
+        decision.
+      </div>
+      <div class="pa-sub">From 20,000 students. One thing they all needed.</div>
+    </div>
+    <div class="pa-byline">SOFTSERVE R&D · UDEMY · SKILLSHARE</div>
+  </div>
+</div>
+
+<!-- Post B -->
+<div class="section-title">POST IMAGE B · STAT CREDIBILITY</div>
+<div class="post-wrap">
+  <div class="post-inner">
+    <div class="pb-bg"></div>
+    <div class="pb-aurora"></div>
+    <div class="t-linen"></div>
+    <div class="t-grain"></div>
+    <div class="pb-content">
+      <div class="pb-left">
+        <div class="pb-stat1">20K</div>
+        <div class="pb-label1">STUDENTS<br/>TAUGHT</div>
+      </div>
+      <div class="pb-right">
+        <div class="pb-stat2">80K</div>
+        <div class="pb-label2">NEWSLETTER<br/>SUBSCRIBERS</div>
+      </div>
+    </div>
+    <div class="pb-footer">
+      <div class="pb-name">Leo Pavlovskyi</div>
+      <div class="pb-tag">R&D PM · GEN AI INSTRUCTOR</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

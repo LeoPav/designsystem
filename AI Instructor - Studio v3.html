@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Studio v3 — Personal · 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=Caveat:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #f6ede0; }
+  body { font-family: Poppins, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="concept-3-studio-v3.jsx"></script>
+
+<script type="text/babel">
+function App() {
+  return (
+    <DesignCanvas>
+      <div style={{ padding: '20px 60px 40px', maxWidth: 1200 }}>
+        <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(40,30,20,0.55)' }}>
+          studio / v3 · personality layer
+        </div>
+        <div style={{ fontFamily: 'Poppins', fontWeight: 800, fontSize: 82, lineHeight: 0.88, letterSpacing: -3, color: '#1a1814', marginTop: 8 }}>
+          Now it sounds<br/>like <span style={{ background: '#ff7a2c', padding: '0 8px' }}>you.</span>
+        </div>
+        <div style={{ maxWidth: 760, marginTop: 16, fontSize: 16, lineHeight: 1.55, color: 'rgba(40,30,20,0.72)', fontWeight: 300 }}>
+          Same Studio system, infiltrated by your three hobbies — <b>music, tennis, photography</b>. Each becomes a visual vocabulary <em>and</em> a metaphor for how to think about AI. Scroll right: personal-layer doc → manifesto → three LinkedIn posts, one per hobby, each emotional and inspirational.
+        </div>
+      </div>
+
+      <DCSection title="Personal layer + three posts" subtitle="Rotate metaphors; never mix two in one frame. One feeling per post.">
+        <StudioV3Concept />
+      </DCSection>
+
+      <div style={{ padding: '20px 60px 80px', maxWidth: 900 }}>
+        <div style={{ fontFamily: 'Poppins', fontWeight: 700, fontSize: 28, letterSpacing: -1, color: '#1a1814' }}>
+          Next moves
+        </div>
+        <div style={{ fontSize: 15, color: 'rgba(40,30,20,0.7)', marginTop: 10, lineHeight: 1.5, fontWeight: 300 }}>
+          Pick any of these and I'll build them with this personality baked in: <b>carousel template</b> (6-slide teaching post using one hobby), <b>YouTube thumbnails</b>, <b>landing-page hero</b> ("The Studio"), or an <b>art-direction doc</b> for the photos you'll actually shoot (court, darkroom, piano, scanner).
+        </div>
+      </div>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="en"><head>
+
+
+<meta charset="utf-8">
+<title>Leo Pavlovskyi · Studio — Design System</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Override col-* dim/soft aliases for hub — bump contrast to WCAG AA */
+:root {
+  --col-text-dim:  rgba(240,242,245,0.52);
+  --col-text-soft: rgba(240,242,245,0.72);
+  --col-page-deep: #111315;
+  --col-page:      #1a1c1f;
+  --col-surface:   #23262c;
+  --col-border:    rgba(255,255,255,0.09);
+  --col-orange:    #ff5b2d;
+}
+html, body { min-height: 100%; background: var(--col-page-deep); }
+body { font-family: var(--font-head); color: var(--col-text, #f0f2f5); display: flex; }
+
+/* ── Linen texture ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 5px);
+}
+
+/* ── Sidebar nav ── */
+.sidebar {
+  width: 240px; min-height: 100vh; flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh;
+  background: rgba(22,24,28,0.92);
+  border-right: 1px solid var(--col-border);
+  backdrop-filter: blur(12px);
+  padding: 36px 0 36px;
+  display: flex; flex-direction: column;
+  z-index: 10; overflow-y: auto;
+}
+.sb-logo {
+  padding: 0 24px 28px;
+  border-bottom: 1px solid var(--col-border);
+  margin-bottom: 24px;
+}
+.sb-logo-name { font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
+.sb-logo-tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--col-orange); margin-top: 4px; }
+
+.sb-section-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.8px; color: var(--col-text-dim); padding: 0 24px; margin-bottom: 6px; }
+.sb-link {
+  display: block; padding: 12px 24px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.2px;
+  color: var(--col-text-dim); text-decoration: none;
+  min-height: 44px; display: flex; align-items: center;
+  transition: color 0.15s, background 0.15s;
+  cursor: pointer;
+}
+.sb-link:hover { color: var(--col-text); background: rgba(255,255,255,0.04); }
+.sb-link.active { color: var(--col-orange); background: rgba(255,91,45,0.08); border-right: 2px solid var(--col-orange); }
+.sb-spacer { height: 20px; }
+
+.sb-download {
+  margin-top: auto; padding: 0 20px;
+}
+.sb-download-btn {
+  display: block; width: 100%;
+  background: var(--col-orange); color: #fff;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px;
+  padding: 14px 0; border-radius: 100px; border: none; cursor: pointer;
+  text-align: center; text-decoration: none; min-height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.15s;
+}
+.sb-download-btn:hover { opacity: 0.85; }
+
+/* ── Main content ── */
+.main { flex: 1; position: relative; z-index: 1; min-height: 100vh; }
+
+/* ── Section panel ── */
+.section { display: none; padding: 56px 56px 100px; min-height: 100vh; }
+.section.active { display: block; }
+
+.s-header { margin-bottom: 48px; }
+.s-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--col-text-dim); margin-bottom: 12px; }
+.s-title { font-weight: 900; font-size: 52px; line-height: 0.9; letter-spacing: -2px; }
+.s-title .hl { background: var(--col-orange); color: #fff; padding: 0 6px 2px; }
+.s-sub { font-size: 15px; font-weight: 300; color: var(--col-text-soft); margin-top: 14px; max-width: 600px; line-height: 1.6; }
+.divider { height: 1px; background: var(--col-border); margin: 40px 0; }
+
+/* ── Overview cards ── */
+.overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+.ov-card {
+  background: var(--col-surface); border: 1px solid var(--col-border);
+  border-radius: var(--r-lg); padding: 24px;
+  cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+  text-decoration: none; color: inherit;
+  display: flex; flex-direction: column;
+}
+.ov-card:hover { border-color: rgba(255,91,45,0.45); transform: translateY(-2px); }
+.ov-card-icon { font-size: 28px; margin-bottom: 14px; }
+.ov-card-title { font-weight: 700; font-size: 15px; letter-spacing: -0.2px; margin-bottom: 8px; }
+.ov-card-desc { font-size: 12px; font-weight: 300; color: var(--col-text-soft); line-height: 1.55; flex: 1; }
+.ov-card-link { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.2px; color: var(--col-orange); margin-top: 16px; }
+
+/* ── Foundations section ── */
+.token-row { display: flex; align-items: baseline; gap: 20px; margin-bottom: 18px; }
+.token-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.2px; color: var(--col-text-dim); width: 120px; flex-shrink: 0; }
+.color-grid { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 32px; }
+.swatch { border-radius: var(--r-md); overflow: hidden; cursor: default; }
+.swatch-block { width: 80px; height: 48px; }
+.swatch-meta { padding: 6px 8px; background: rgba(0,0,0,0.3); }
+.swatch-name { font-family: var(--font-mono); font-size: 8px; letter-spacing: 1px; color: var(--col-text-dim); }
+.swatch-hex  { font-family: var(--font-mono); font-size: 8px; color: var(--col-text-soft); margin-top: 1px; }
+
+.texture-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.tex-swatch { width: 160px; height: 90px; border-radius: var(--r-md); border: 1px solid var(--col-border); position: relative; overflow: hidden; }
+.tex-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px; color: var(--col-text-dim); margin-top: 8px; }
+
+/* ── Preview iframe ── */
+.preview-frame {
+  width: 100%; border-radius: var(--r-lg);
+  border: 1px solid var(--col-border);
+  background: #111315;
+  overflow: hidden;
+}
+.preview-frame iframe { width: 100%; border: none; display: block; }
+.preview-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--col-text-dim); margin-bottom: 10px; }
+.preview-open { display: inline-block; font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.2px; color: var(--col-orange); text-decoration: none; margin-top: 10px; }
+.preview-open:hover { text-decoration: underline; }
+
+/* section gap */
+.preview-section { margin-bottom: 48px; }
+</style>
+</head>
+<body data-cc-id="cc-1" style="cursor: crosshair; background-color: rgb(0, 0, 0);">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-name">Leo Pavlovskyi</div>
+    <div class="sb-logo-tag">STUDIO DESIGN SYSTEM · V2</div>
+  </div>
+
+  <div class="sb-section-label">OVERVIEW</div>
+  <a class="sb-link" onclick="show('overview')">Home</a>
+
+  <div class="sb-spacer"></div>
+  <div class="sb-section-label">FOUNDATIONS</div>
+  <a class="sb-link" onclick="show('foundations')">Colours + Type</a>
+  <a class="sb-link" onclick="show('foundations')">Textures</a>
+  <a class="sb-link" onclick="show('foundations')">Spacing + Radii</a>
+
+  <div class="sb-spacer"></div>
+  <div class="sb-section-label">TEMPLATES</div>
+  <a class="sb-link" onclick="show('youtube')">YouTube Thumbnails</a>
+  <a class="sb-link" onclick="show('linkedin-banner')">LinkedIn Banners</a>
+  <a class="sb-link" onclick="show('carousel')">LinkedIn Carousel</a>
+  <a class="sb-link" onclick="show('manifesto')">Manifesto Post</a>
+  <a class="sb-link" onclick="show('website-hero')">Website Hero</a>
+  <a class="sb-link" onclick="show('web-components')">Web Components</a>
+
+  <div class="sb-spacer"></div>
+  <div class="sb-section-label">USAGE</div>
+  <a class="sb-link" onclick="show('manifesto')">Manifesto Post</a>
+
+  <div class="sb-download">
+    <a class="sb-download-btn" id="dl-btn" href="#" onclick="downloadAll(event)">↓ DOWNLOAD ALL</a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- OVERVIEW -->
+  <div class="section" id="section-overview">
+    <div class="s-header">
+      <div class="s-label">STUDIO / DESIGN SYSTEM · V1.0 · 2026</div>
+      <div class="s-title">Marketing. Product.<br><span class="hl">AI.</span></div>
+      <div class="s-sub">
+        All visual assets, templates, and components for Leo Pavlovskyi's brand. Dark + light themes, linen texture, orange + cobalt accents. Optimised for reach and shareability.
+      </div>
+    </div>
+
+    <!-- bio strip -->
+    <div style="display:flex;align-items:center;gap:20px;padding:20px 24px;background:var(--col-surface);border:1px solid var(--col-border);border-radius:var(--r-lg);margin-bottom:40px;">
+      <div style="width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.15);flex-shrink:0;">
+        <div style="width:100%;height:100%;background:var(--col-orange);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:900;font-size:18px;color:#fff;letter-spacing:-0.5px;">LP</div>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:15px;">Leo Pavlovskyi</div>
+        <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:1.2px;color:var(--col-text-dim);margin-top:4px;">R&amp;D PM · GEN AI INSTRUCTOR · SOFTSERVE · 2026</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:12px;">
+        <span style="font-family:var(--font-mono);font-size:9px;letter-spacing:1px;padding:7px 16px;border-radius:100px;border:1px solid rgba(255,91,45,0.4);color:var(--col-orange);">ORANGE #FF5B2D</span>
+        <span style="font-family:var(--font-mono);font-size:9px;letter-spacing:1px;padding:7px 16px;border-radius:100px;border:1px solid rgba(77,104,255,0.4);color:var(--col-cobalt);">COBALT #4D68FF</span>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <a class="ov-card active" onclick="show('foundations')">
+        <div class="ov-card-icon">🎨</div>
+        <div class="ov-card-title">Foundations</div>
+        <div class="ov-card-desc">Colours, typography scale, textures, spacing tokens, and border radii.</div>
+        <div class="ov-card-link">EXPLORE →</div>
+      </a>
+      <a class="ov-card active" onclick="show('youtube')">
+        <div class="ov-card-icon">▶</div>
+        <div class="ov-card-title">YouTube Thumbnails</div>
+        <div class="ov-card-desc">3 thumbnail variants at 1280×720. Split, full-bleed, and stat-driven.</div>
+        <div class="ov-card-link">VIEW TEMPLATES →</div>
+      </a>
+      <a class="ov-card" onclick="show('linkedin-banner')">
+        <div class="ov-card-icon">in</div>
+        <div class="ov-card-title">LinkedIn Banners</div>
+        <div class="ov-card-desc">Profile banner (1584×396) and post image (1200×628). 2 variants each.</div>
+        <div class="ov-card-link">VIEW TEMPLATES →</div>
+      </a>
+      <a class="ov-card" onclick="show('carousel')">
+        <div class="ov-card-icon">◀▶</div>
+        <div class="ov-card-title">LinkedIn Carousel</div>
+        <div class="ov-card-desc">4-slide carousel (1080×1080). Cover + 2 insights + CTA. Dark + light theme.</div>
+        <div class="ov-card-link">VIEW TEMPLATE →</div>
+      </a>
+      <a class="ov-card" onclick="show('website-hero')">
+        <div class="ov-card-icon">◻</div>
+        <div class="ov-card-title">Website Hero</div>
+        <div class="ov-card-desc">Full-width hero banners. Split portrait layout and full-bleed manifesto.</div>
+        <div class="ov-card-link">VIEW TEMPLATES →</div>
+      </a>
+      <a class="ov-card" onclick="show('web-components')">
+        <div class="ov-card-icon">⊞</div>
+        <div class="ov-card-title">Web Components</div>
+        <div class="ov-card-desc">Buttons, cards, blockquotes, badges, nav, bio row — full component library.</div>
+        <div class="ov-card-link">VIEW COMPONENTS →</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- FOUNDATIONS -->
+  <div class="section" id="section-foundations">
+    <div class="s-header">
+      <div class="s-label">FOUNDATIONS</div>
+      <div class="s-title">Colours, type<br>+ <span class="hl">texture.</span></div>
+      <div class="s-sub">Core tokens. Apply these consistently across every format.</div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--col-text-dim);margin-bottom:16px;">COLOUR PALETTE</div>
+    <div class="color-grid">
+      <div class="swatch"><div class="swatch-block" style="background:#16181c"></div><div class="swatch-meta"><div class="swatch-name">PAGE DEEP</div><div class="swatch-hex">#16181c</div></div></div>
+      <div class="swatch"><div class="swatch-block" style="background:#1e2025"></div><div class="swatch-meta"><div class="swatch-name">PAGE</div><div class="swatch-hex">#1e2025</div></div></div>
+      <div class="swatch"><div class="swatch-block" style="background:#262930"></div><div class="swatch-meta"><div class="swatch-name">SURFACE</div><div class="swatch-hex">#262930</div></div></div>
+      <div class="swatch"><div class="swatch-block" style="background:#ff5b2d"></div><div class="swatch-meta"><div class="swatch-name">ORANGE ●</div><div class="swatch-hex">#ff5b2d</div></div></div>
+      <div class="swatch"><div class="swatch-block" style="background:#ff9a5a"></div><div class="swatch-meta"><div class="swatch-name">ORANGE LT</div><div class="swatch-hex">#ff9a5a</div></div></div>
+      <div class="swatch"><div class="swatch-block" style="background:#4d68ff"></div><div class="swatch-meta"><div class="swatch-name">COBALT</div><div class="swatch-hex">#4d68ff</div></div></div>
+      <div class="swatch"><div class="swatch-block" style="background:#4de0b0"></div><div class="swatch-meta"><div class="swatch-name">MINT</div><div class="swatch-hex">#4de0b0</div></div></div>
+      <div class="swatch"><div class="swatch-block" style="background:#f0f2f5"></div><div class="swatch-meta"><div class="swatch-name">TEXT</div><div class="swatch-hex">#f0f2f5</div></div></div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--col-text-dim);margin-bottom:16px;">TYPOGRAPHY</div>
+    <div class="token-row"><div class="token-label">DISPLAY · 72 / 900</div><div style="font-size:52px;font-weight:900;letter-spacing:-2px;">Teaching AI.</div></div>
+    <div class="token-row"><div class="token-label">DISPLAY 2 · 48 / 800</div><div style="font-size:38px;font-weight:800;letter-spacing:-1.5px;"><span style="background:var(--col-orange);color:#fff;padding:0 5px 1px;">slowly,</span> off-key.</div></div>
+    <div class="token-row"><div class="token-label">H1 · 32 / 800</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.8px;">The song is yours.</div></div>
+    <div class="token-row"><div class="token-label">BODY · 15 / 300</div><div style="font-size:15px;font-weight:300;color:var(--col-text-soft);line-height:1.65;max-width:480px;">Nobody becomes fluent by hearing it from a god. You become fluent by mis-playing it in public.</div></div>
+    <div class="token-row"><div class="token-label">SERIF ITALIC · 20</div><div style="font-family:var(--font-serif);font-style:italic;font-size:20px;color:var(--col-text-soft);">"The model already knows the answer."</div></div>
+    <div class="token-row"><div class="token-label">MONO LABEL · 10</div><div style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--col-text-dim);">STUDIO / FIELD NOTES · 2026</div></div>
+
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--col-text-dim);margin-bottom:16px;">TEXTURES</div>
+    <div class="texture-row">
+      <div>
+        <div class="tex-swatch" style="background:#1e2025;">
+          <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.055) 0px,rgba(255,255,255,0.055) 1px,transparent 1px,transparent 5px),repeating-linear-gradient(90deg,rgba(255,255,255,0.04) 0px,rgba(255,255,255,0.04) 1px,transparent 1px,transparent 5px),repeating-linear-gradient(45deg,rgba(255,255,255,0.025) 0px,rgba(255,255,255,0.025) 1px,transparent 1px,transparent 10px);"></div>
+        </div>
+        <div class="tex-label">LINEN WEAVE — primary bg</div>
+      </div>
+      <div>
+        <div class="tex-swatch" style="background:#1e2025;">
+          <div style="position:absolute;inset:0;background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence baseFrequency=%220.65%22 numOctaves=%224%22 seed=%229%22/%3E%3CfeColorMatrix values=%220 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.24 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E');mix-blend-mode:overlay;opacity:0.85;"></div>
+        </div>
+        <div class="tex-label">FILM GRAIN — overlaid on all surfaces</div>
+      </div>
+      <div>
+        <div class="tex-swatch" style="background:linear-gradient(135deg,rgba(255,255,255,0.13),rgba(255,255,255,0.03) 45%,rgba(255,255,255,0.09));backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.16);">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.55),transparent);"></div>
+        </div>
+        <div class="tex-label">GLASS PANEL — cards + overlays</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:var(--col-text-dim);margin-bottom:16px;">SPACING + RADII</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px;" id="spacing-row"><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:4px;height:4px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">4</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:8px;height:8px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">8</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:12px;height:12px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">12</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:16px;height:16px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">16</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:20px;height:20px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">20</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:24px;height:24px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">24</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:32px;height:32px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">32</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:48px;height:48px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">48</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:64px;height:64px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">64</div></div></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="width:60px;height:40px;background:var(--col-surface);border:1px solid var(--col-border);border-radius:8px;margin:0 auto 6px;"></div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">r-sm 8px</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:60px;height:40px;background:var(--col-surface);border:1px solid var(--col-border);border-radius:14px;margin:0 auto 6px;"></div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">r-md 14px</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:60px;height:40px;background:var(--col-surface);border:1px solid var(--col-border);border-radius:22px;margin:0 auto 6px;"></div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">r-lg 22px</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:60px;height:40px;background:var(--col-surface);border:1px solid var(--col-border);border-radius:999px;margin:0 auto 6px;"></div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">r-pill</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE -->
+  <div class="section active" id="section-youtube">
+    <div class="s-header">
+      <div class="s-label">TEMPLATES / YOUTUBE THUMBNAILS</div>
+      <div class="s-title">YouTube<br><span class="hl">thumbnails.</span></div>
+      <div class="s-sub">3 variants. 1280×720px. Open the template to edit copy and export.</div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-frame"><iframe src="templates/youtube-thumb.html" height="1200" scrolling="no"></iframe></div>
+      <a class="preview-open" href="templates/youtube-thumb.html" target="_blank">OPEN FULL TEMPLATE ↗</a>
+    </div>
+  </div>
+
+  <!-- LINKEDIN BANNER -->
+  <div class="section" id="section-linkedin-banner">
+    <div class="s-header">
+      <div class="s-label">TEMPLATES / LINKEDIN</div>
+      <div class="s-title">LinkedIn<br><span class="hl">banners.</span></div>
+      <div class="s-sub">Profile banner (1584×396) and post image (1200×628). 2 variants each.</div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-frame"><iframe src="templates/linkedin-banner.html" height="900" scrolling="no"></iframe></div>
+      <a class="preview-open" href="templates/linkedin-banner.html" target="_blank">OPEN FULL TEMPLATE ↗</a>
+    </div>
+  </div>
+
+  <!-- CAROUSEL -->
+  <div class="section" id="section-carousel">
+    <div class="s-header">
+      <div class="s-label">TEMPLATES / LINKEDIN CAROUSEL</div>
+      <div class="s-title">Carousel<br><span class="hl">template.</span></div>
+      <div class="s-sub">4-slide carousel (1080×1080). Cover + 2 insights + CTA. Toggle dark/light. No photos needed.</div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">LIVE PREVIEW — INTERACTIVE · USE ARROW KEYS OR SWIPE</div>
+      <div class="preview-frame"><iframe src="templates/linkedin-carousel.html" height="640"></iframe></div>
+      <a class="preview-open" href="templates/linkedin-carousel.html" target="_blank">OPEN FULL CAROUSEL ↗</a>
+    </div>
+  </div>
+
+  <!-- MANIFESTO -->
+  <div class="section" id="section-manifesto">
+    <div class="s-header">
+      <div class="s-label">TEMPLATES / MANIFESTO POST</div>
+      <div class="s-title">LinkedIn<br><span class="hl">post.</span></div>
+      <div class="s-sub">Single LinkedIn post. Bold type, linen texture, orange accent. Toggle texture via Tweaks.</div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-frame"><iframe src="../AI Instructor — Manifesto Post.html" height="820"></iframe></div>
+      <a class="preview-open" href="../AI Instructor — Manifesto Post.html" target="_blank">OPEN FULL POST ↗</a>
+    </div>
+  </div>
+
+  <!-- WEBSITE HERO -->
+  <div class="section" id="section-website-hero">
+    <div class="s-header">
+      <div class="s-label">TEMPLATES / WEBSITE</div>
+      <div class="s-title">Website<br><span class="hl">hero banners.</span></div>
+      <div class="s-sub">Two full-width hero variants. Split portrait and full-bleed manifesto.</div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-frame"><iframe src="templates/website-hero.html" height="1500" scrolling="no"></iframe></div>
+      <a class="preview-open" href="templates/website-hero.html" target="_blank">OPEN FULL TEMPLATE ↗</a>
+    </div>
+  </div>
+
+  <!-- WEB COMPONENTS -->
+  <div class="section" id="section-web-components">
+    <div class="s-header">
+      <div class="s-label">TEMPLATES / WEB COMPONENTS</div>
+      <div class="s-title">Component<br><span class="hl">library.</span></div>
+      <div class="s-sub">Buttons, cards, blockquotes, badges, nav, bio row. Ready for your website.</div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-frame"><iframe src="templates/web-components.html" height="1600"></iframe></div>
+      <a class="preview-open" href="templates/web-components.html" target="_blank">OPEN FULL LIBRARY ↗</a>
+    </div>
+  </div>
+
+  <!-- MANIFESTO -->
+  <div class="section" id="section-manifesto">
+    <div class="s-header">
+      <div class="s-label">USAGE / MANIFESTO POST</div>
+      <div class="s-title">Manifesto<br><span class="hl">post.</span></div>
+      <div class="s-sub">LinkedIn single post. Toggle texture via the Tweaks panel.</div>
+    </div>
+    <div class="preview-section">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-frame"><iframe src="../AI Instructor — Manifesto Post.html" height="900"></iframe></div>
+      <a class="preview-open" href="../AI Instructor — Manifesto Post.html" target="_blank">OPEN FULL POST ↗</a>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+  const section = document.getElementById('section-' + id);
+  if (section) section.classList.add('active');
+  event.currentTarget && event.currentTarget.classList.add('active');
+}
+
+function downloadAll(e) {
+  e.preventDefault();
+  // trigger project folder download via parent
+  window.parent && window.parent.postMessage({ type: '__download_folder', path: 'design-system' }, '*');
+  // fallback: open all template links
+  const msg = document.createElement('div');
+  msg.style.cssText = 'position:fixed;bottom:80px;right:24px;background:#1e2025;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:16px 20px;font-family:var(--font-mono);font-size:10px;letter-spacing:1.2px;color:var(--col-text-soft);z-index:9999;box-shadow:0 20px 50px rgba(0,0,0,0.5);max-width:280px;line-height:1.6;';
+  msg.innerHTML = 'To download all assets:<br/>Use the <b style="color:#f0f2f5">⬇ Download</b> button in the toolbar above ↑<br/><br/><span style="color:var(--col-orange)">Files in design-system/ folder</span>';
+  document.body.appendChild(msg);
+  setTimeout(() => msg.remove(), 5000);
+}
+
+// spacing tokens
+const spacingRow = document.getElementById('spacing-row');
+if (spacingRow) {
+  [4,8,12,16,20,24,32,48,64].forEach(s => {
+    spacingRow.innerHTML += `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:${s}px;height:${s}px;background:var(--col-orange);border-radius:3px;opacity:0.8;"></div><div style="font-family:var(--font-mono);font-size:8px;color:var(--col-text-dim);">${s}</div></div>`;
+  });
+}
+
+// persist scroll
+const links = document.querySelectorAll('.sb-link');
+links.forEach(l => l.addEventListener('click', () => {
+  document.querySelector('.main').scrollTop = 0;
+}));
+</script>
+
+
+</body></html>
